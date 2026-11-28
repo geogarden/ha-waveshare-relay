@@ -41,6 +41,125 @@
       }
     }
   },
+  "exceptions": {
+    "pulse_encoding_unsupported": {
+      "message": "Impuls nicht gesendet: Die installierte Modbus-Bibliothek hat die Prüfung der Impulsdauer nicht bestanden. Du kannst Relais weiterhin einzeln oder mit „Alle Relais aus“ ausschalten."
+    },
+    "connection_failed": {
+      "message": "Keine Verbindung zum Relais-Board unter {host}:{port}. Verbindung und Protokolle auf Details prüfen."
+    },
+    "device_not_found": {
+      "message": "Gerät {device_id} nicht gefunden."
+    },
+    "device_not_active": {
+      "message": "Das gewählte Gerät gehört zu keiner aktiven Waveshare-Instanz."
+    },
+    "test_running": {
+      "message": "Funktionstest läuft. Manuelle Schaltbefehle werden abgelehnt; Alle-Aus bleibt möglich."
+    },
+    "all_off_incomplete": {
+      "message": "Alle-Aus unvollständig. Fehlgeschlagene Kanäle: {channels}. Details stehen in den Protokollen."
+    },
+    "setup_poll_failed": {
+      "message": "Das Relais-Board unter {host}:{port} konnte nicht abgefragt werden. Verbindung und Protokolle auf Details prüfen."
+    },
+    "poll_failed": {
+      "message": "Der Relaisstatus konnte nicht abgefragt werden. Verbindung und Protokolle auf Details prüfen. Fehler: {error}"
+    },
+    "fc01_error": {
+      "message": "FC01 Fehler: {error}"
+    },
+    "write_failed": {
+      "message": "Relaiskanal {channel} konnte nicht gesteuert werden. Verbindung und Protokolle auf Details prüfen."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_start": {
+        "name": "Funktionstest starten"
+      },
+      "test_stop": {
+        "name": "Funktionstest stoppen"
+      },
+      "all_off": {
+        "name": "Alle Relais aus"
+      },
+      "reset_stats": {
+        "name": "Statistik zurücksetzen"
+      }
+    },
+    "binary_sensor": {
+      "connection": {
+        "name": "Verbindung"
+      }
+    },
+    "sensor": {
+      "test_status": {
+        "name": "Funktionstest",
+        "state": {
+          "idle": "Inaktiv",
+          "running": "Läuft"
+        }
+      },
+      "first_seen": {
+        "name": "Erste Verbindung"
+      },
+      "abfragen_gesamt": {
+        "name": "Abfragen gesamt"
+      },
+      "abfragen_ok": {
+        "name": "Abfragen erfolgreich"
+      },
+      "abfragen_fehler": {
+        "name": "Abfragen fehlgeschlagen"
+      },
+      "letzte_abfrage_ms": {
+        "name": "Reaktionszeit"
+      },
+      "schreibvorgaenge_gesamt": {
+        "name": "Schreibvorgänge gesamt"
+      },
+      "schreiben_ok": {
+        "name": "Schreiben erfolgreich"
+      },
+      "schreiben_fehler": {
+        "name": "Schreiben fehlgeschlagen"
+      },
+      "letzte_fehlermeldung": {
+        "name": "Letzte Fehlermeldung"
+      },
+      "letzter_fehler_zeit": {
+        "name": "Letzter Fehler (Zeit)"
+      },
+      "letzter_erfolg_zeit": {
+        "name": "Letzter Erfolg (Zeit)"
+      },
+      "channel_ein_duration": {
+        "name": "{channel} Einschaltdauer"
+      },
+      "channel_aus_duration": {
+        "name": "{channel} Ausschaltdauer"
+      },
+      "channel_ein_count": {
+        "name": "{channel} EIN-Zähler"
+      },
+      "channel_aus_count": {
+        "name": "{channel} AUS-Zähler"
+      },
+      "channel_fehler_count": {
+        "name": "{channel} Schreibfehler"
+      }
+    },
+    "select": {
+      "channel_mode": {
+        "name": "{channel} Mode",
+        "state": {
+          "switch": "Schalter",
+          "pulse": "Impuls"
+        }
+      }
+    }
+  },
   "services": {
     "funktionstest_start": {
       "name": "Funktionstest starten",
@@ -100,93 +219,6 @@
       "options": {
         "switch": "Schalter",
         "pulse": "Impuls"
-      }
-    }
-  },
-  "entity": {
-    "button": {
-      "test_start": {
-        "name": "Funktionstest starten"
-      },
-      "test_stop": {
-        "name": "Funktionstest stoppen"
-      },
-      "all_off": {
-        "name": "Alle Relais aus"
-      },
-      "reset_stats": {
-        "name": "Statistik zurücksetzen"
-      }
-    },
-    "binary_sensor": {
-      "connection": {
-        "name": "Verbindung"
-      }
-    },
-    "sensor": {
-      "stat_abfragen_gesamt": {
-        "name": "Abfragen gesamt"
-      },
-      "stat_abfragen_ok": {
-        "name": "Abfragen erfolgreich"
-      },
-      "stat_abfragen_fehler": {
-        "name": "Abfragen fehlgeschlagen"
-      },
-      "stat_letzte_abfrage_ms": {
-        "name": "Reaktionszeit"
-      },
-      "stat_schreibvorgaenge_gesamt": {
-        "name": "Schreibvorgänge gesamt"
-      },
-      "stat_schreiben_ok": {
-        "name": "Schreiben erfolgreich"
-      },
-      "stat_schreiben_fehler": {
-        "name": "Schreiben fehlgeschlagen"
-      },
-      "stat_letzte_fehlermeldung": {
-        "name": "Letzte Fehlermeldung"
-      },
-      "stat_letzter_fehler_zeit": {
-        "name": "Letzter Fehler (Zeit)"
-      },
-      "stat_letzter_erfolg_zeit": {
-        "name": "Letzter Erfolg (Zeit)"
-      },
-      "test_status": {
-        "name": "Funktionstest",
-        "state": {
-          "idle": "Inaktiv",
-          "running": "Läuft"
-        }
-      },
-      "first_seen": {
-        "name": "Erste Verbindung"
-      },
-      "duration_ein": {
-        "name": "Einschaltdauer"
-      },
-      "duration_aus": {
-        "name": "Ausschaltdauer"
-      },
-      "counter_ein": {
-        "name": "EIN-Zähler"
-      },
-      "counter_aus": {
-        "name": "AUS-Zähler"
-      },
-      "counter_fehler": {
-        "name": "Schreibfehler"
-      }
-    },
-    "select": {
-      "channel_mode": {
-        "name": "Modus",
-        "state": {
-          "switch": "Schalter",
-          "pulse": "Impuls"
-        }
       }
     }
   }

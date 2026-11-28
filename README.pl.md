@@ -34,10 +34,6 @@ Bez wskazania urządzenia akcje dotyczą wszystkich skonfigurowanych modułów.
 
 Pełna dokumentacja techniczna: [README.md](README.md), [sprzęt i połączenie](docs/HARDWARE.md).
 
-## Wersja 1.1.9
+## Zmiany w wersji 1.2.0
 
-- Dodano język polski oraz polską instrukcję instalacji.
-- Nazwy encji i etykiety trybów korzystają z mechanizmu tłumaczeń Home Assistant.
-- Stan testu ma wartości `idle` / `running`, wyświetlane po polsku jako „Nieaktywny” / „W trakcie”; numer bieżącego kanału pozostaje w atrybucie `aktueller_kanal`.
-
-Wartości stanu selektora trybu są teraz zgodne z zapisanym trybem: `switch` / `pulse` (wcześniej `Switch` / `Pulse`). Dotychczasowe wywołania wyboru opcji z wielką literą są nadal akceptowane. Automatyzacje porównujące stan selektora należy dostosować.
+Zobacz [informacje o wydaniu](RELEASE_NOTES.md).

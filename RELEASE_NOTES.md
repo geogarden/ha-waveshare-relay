@@ -1,10 +1,9 @@
-## 1.1.9 — język polski
+## 1.2.0 — polska wersja Waveshare Relay
 
-- Polskie formularze konfiguracji i opcji, etykiety trybów, przyciski, statystyki i opisy akcji.
-- Nazwy encji korzystają z tłumaczeń Home Assistant. Własne nazwy kanałów oraz identyfikatory encji i akcji zostają zachowane.
-- Polska instrukcja instalacji: [README.pl.md](https://github.com/geogarden/ha-waveshare-relay/blob/main/README.pl.md).
-- Stan testu działania ma teraz stabilne wartości `idle` / `running`; numer kanału pozostaje w atrybucie `aktueller_kanal`. Automatyzacje porównujące poprzedni niemiecki tekst stanu należy dostosować.
+- Zsynchronizowano z [wersją 1.2.0 projektu Gr33n93](https://github.com/Gr33n93/ha-waveshare-relay/blob/7bd836c59e5f3cbc047cf652de2f43506bf747b2/docs/release-1.2.0.md).
+- Poprawiono kodowanie czasu impulsu dla pymodbus 3.16.2. Integracja sprawdza kodowanie przed wysłaniem impulsu.
+- Czujnik połączenia przechodzi w stan `off` po nieudanym odczycie. Przekaźniki są wtedy niedostępne do odzyskania łączności.
+- Pierwszy odczyt statystyk pojawia się od razu, kolejne mają limit jednej aktualizacji na minutę.
+- Uzupełniono polskie komunikaty błędów. Tryby kanału nadal mają wartości `switch` i `pulse`, a stan testu `idle` i `running`.
 
-Po aktualizacji uruchom ponownie Home Assistant. Aby zobaczyć polskie tłumaczenia, ustaw język polski w profilu użytkownika. Nazwy encji zmienione ręcznie pozostają bez zmian.
-
-Wartości stanu selektora trybu są teraz zgodne z zapisanym trybem: `switch` / `pulse` (wcześniej `Switch` / `Pulse`). Dotychczasowe wywołania wyboru opcji z wielką literą są nadal akceptowane. Automatyzacje porównujące stan selektora należy dostosować.
+Zaktualizuj integrację przez HACS i uruchom ponownie Home Assistant.

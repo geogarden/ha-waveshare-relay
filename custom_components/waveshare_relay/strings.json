@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect Waveshare PoE Relay",
-        "description": "🔌 Enter the relay board connection data.\n\nA connection test is performed automatically.",
+        "description": "Enter the relay board connection details.\n\nA connection test is performed automatically.",
         "data": {
           "host": "IP address",
           "port": "Modbus TCP port",
@@ -14,7 +14,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Connection failed - check IP, port and unit ID. Note that the board only allows one Modbus connection at a time.",
+      "cannot_connect": "Connection failed. Check the IP address, port and unit ID. The board only allows one Modbus connection at a time.",
       "invalid_host": "Please enter a valid IP address."
     },
     "abort": {
@@ -25,14 +25,14 @@
     "step": {
       "init": {
         "title": "Configure Waveshare Relay",
-        "description": "Select the channel to edit. The mode can be changed at any time - name and entity ID are preserved.",
+        "description": "Select the channel to edit. The mode can be changed at any time; the name and entity ID are preserved.",
         "data": {
           "channel": "Channel"
         }
       },
       "channel": {
         "title": "Configure channel {channel_number}",
-        "description": "Set the channel mode. In \"Pulse\" mode, switching on triggers a native board pulse; the board switches back off by itself. The entity ID stays unchanged.",
+        "description": "Set the channel mode. In Pulse mode, switching on triggers a native board pulse; the board switches back off by itself. The entity ID stays unchanged.",
         "data": {
           "channel_name": "Display name",
           "betriebsart": "Mode (Switch/Pulse)",
@@ -41,15 +41,44 @@
       }
     }
   },
-  "selector": {
-    "channel_mode": {
-      "options": {
-        "switch": "Switch",
-        "pulse": "Pulse"
-      }
+  "exceptions": {
+    "pulse_encoding_unsupported": {
+      "message": "Pulse not sent: the installed Modbus library failed the pulse duration check. You can still turn relays off individually or use “All relays off”."
+    },
+    "connection_failed": {
+      "message": "Could not connect to the relay board at {host}:{port}. Check the connection and logs for details."
+    },
+    "device_not_found": {
+      "message": "Device {device_id} not found."
+    },
+    "device_not_active": {
+      "message": "The selected device does not belong to an active Waveshare integration."
+    },
+    "test_running": {
+      "message": "A function test is running. Manual switching is blocked; all off remains available."
+    },
+    "all_off_incomplete": {
+      "message": "Could not switch all relays off. Failed channels: {channels}. Check the logs for details."
+    },
+    "setup_poll_failed": {
+      "message": "Could not poll the relay board at {host}:{port}. Check the connection and logs for details."
+    },
+    "poll_failed": {
+      "message": "Polling failed. Could not read relay states. Check the connection and logs for details. Error: {error}"
+    },
+    "fc01_error": {
+      "message": "FC01 error: {error}"
+    },
+    "write_failed": {
+      "message": "Could not control relay channel {channel}. Check the connection and logs for details."
     }
   },
   "entity": {
+    "binary_sensor": {
+      "connection": {
+        "name": "Connection"
+      }
+    },
     "button": {
       "test_start": {
         "name": "Start function test"
@@ -64,82 +93,77 @@
         "name": "Reset statistics"
       }
     },
-    "binary_sensor": {
-      "connection": {
-        "name": "Connection"
+    "select": {
+      "channel_mode": {
+        "name": "{channel} mode",
+        "state": {
+          "switch": "Switch",
+          "pulse": "Pulse"
+        }
       }
     },
     "sensor": {
-      "stat_abfragen_gesamt": {
+      "abfragen_gesamt": {
         "name": "Total polls"
       },
-      "stat_abfragen_ok": {
+      "abfragen_ok": {
         "name": "Successful polls"
       },
-      "stat_abfragen_fehler": {
+      "abfragen_fehler": {
         "name": "Failed polls"
       },
-      "stat_letzte_abfrage_ms": {
+      "letzte_abfrage_ms": {
         "name": "Response time"
       },
-      "stat_schreibvorgaenge_gesamt": {
+      "schreibvorgaenge_gesamt": {
         "name": "Total writes"
       },
-      "stat_schreiben_ok": {
+      "schreiben_ok": {
         "name": "Successful writes"
       },
-      "stat_schreiben_fehler": {
+      "schreiben_fehler": {
         "name": "Failed writes"
       },
-      "stat_letzte_fehlermeldung": {
+      "letzte_fehlermeldung": {
         "name": "Last error message"
       },
-      "stat_letzter_fehler_zeit": {
+      "letzter_fehler_zeit": {
         "name": "Last error time"
       },
-      "stat_letzter_erfolg_zeit": {
+      "letzter_erfolg_zeit": {
         "name": "Last success time"
       },
       "test_status": {
         "name": "Function test",
         "state": {
-          "idle": "Idle",
+          "idle": "Inactive",
           "running": "Running"
         }
       },
       "first_seen": {
         "name": "First connection"
       },
-      "duration_ein": {
-        "name": "On duration"
+      "channel_ein_duration": {
+        "name": "{channel} on duration"
       },
-      "duration_aus": {
-        "name": "Off duration"
+      "channel_aus_duration": {
+        "name": "{channel} off duration"
       },
-      "counter_ein": {
-        "name": "On count"
+      "channel_ein_count": {
+        "name": "{channel} on count"
       },
-      "counter_aus": {
-        "name": "Off count"
+      "channel_aus_count": {
+        "name": "{channel} off count"
       },
-      "counter_fehler": {
-        "name": "Write errors"
-      }
-    },
-    "select": {
-      "channel_mode": {
-        "name": "Mode",
-        "state": {
-          "switch": "Switch",
-          "pulse": "Pulse"
-        }
+      "channel_fehler_count": {
+        "name": "{channel} write errors"
       }
     }
   },
   "services": {
     "funktionstest_start": {
       "name": "Start function test",
-      "description": "Starts a one-hot function test: every channel is switched on and off in turn. Without a device target all boards run.",
+      "description": "Starts a one-hot function test: each channel is switched on and off in turn. Without a device selection, all boards are tested.",
       "fields": {
         "laufzeit_s": {
           "name": "Runtime per channel (s)",
@@ -147,21 +171,21 @@
         },
         "pause_s": {
           "name": "Pause between channels (s)",
-          "description": "Wait time after switch-off before the next channel."
+          "description": "Wait time after switching off before the next channel."
         },
         "einmalig": {
           "name": "Single pass",
-          "description": "If enabled, the test ends after one complete pass. Otherwise it loops until stopped manually."
+          "description": "Stop after one complete pass, or continue until manually stopped."
         },
         "device_id": {
           "name": "Device",
-          "description": "Board the test runs on. Leave empty for all boards. Manual switch commands are blocked while the test runs."
+          "description": "Board to test. Leave empty for all boards. Manual switching is blocked during the test."
         }
       }
     },
     "funktionstest_stop": {
       "name": "Stop function test",
-      "description": "Stops a running function test and switches all relays off. Without a device target on all boards.",
+      "description": "Stops a running function test and switches all relays off. Without a device selection, applies to all boards.",
       "fields": {
         "device_id": {
           "name": "Device",
@@ -171,7 +195,7 @@
     },
     "statistik_zuruecksetzen": {
       "name": "Reset statistics",
-      "description": "Resets all counters and duration values to 0. Without a device target on all boards.",
+      "description": "Resets all counters and duration values to zero. Without a device selection, applies to all boards.",
       "fields": {
         "device_id": {
           "name": "Device",
@@ -181,12 +205,20 @@
     },
     "alle_aus": {
       "name": "All relays off",
-      "description": "Switches all relays off immediately. Without a device target on all boards. Stays available during a function test (safety stop).",
+      "description": "Switches all relays off immediately. Without a device selection, applies to all boards. Available during a function test as a safety stop.",
       "fields": {
         "device_id": {
           "name": "Device",
-          "description": "Board that is switched off. Leave empty for all boards."
+          "description": "Board to switch off. Leave empty for all boards."
         }
+      }
+    }
+  },
+  "selector": {
+    "channel_mode": {
+      "options": {
+        "switch": "Switch",
+        "pulse": "Pulse"
       }
     }
   }

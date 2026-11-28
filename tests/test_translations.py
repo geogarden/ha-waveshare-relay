@@ -52,12 +52,12 @@ def test_polish_channel_names_keep_identity_and_live_renames():
         duration = sensor_mod.WaveshareChannelDurationSensor(coordinator, entry, 0, 'ein')
     for entity, domain, key, label in (
         (mode, 'select', 'channel_mode', 'Tryb'),
-        (duration, 'sensor', 'duration_ein', 'Czas włączenia'),
+        (duration, 'sensor', 'channel_ein_duration', 'Czas włączenia'),
     ):
         entity.platform = MagicMock()
         entity.platform_data = SimpleNamespace(
             platform_name='waveshare_relay', domain=domain,
-            platform_translations={f'component.waveshare_relay.entity.{domain}.{key}.name': label},
+            platform_translations={f'component.waveshare_relay.entity.{domain}.{key}.name': '{channel} ' + label},
             component_translations={},
         )
         assert entity.name == f'Garaż {label}'

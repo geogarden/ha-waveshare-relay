@@ -1,8 +1,7 @@
 # Waveshare Modbus PoE Ethernet Relay
 
-[🇵🇱 Polski](README.pl.md) | [🇩🇪 Deutsch](README.de.md) | [🇬🇧 English](README.md)
+[🇩🇪 Deutsch](README.de.md) | [🇬🇧 English](README.md)
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5?style=for-the-badge)](https://my.home-assistant.io/redirect/hacs_repository/?owner=geogarden&repository=ha-waveshare-relay&category=integration)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Custom%20Integration-18BCF2?style=for-the-badge)
 ![Release](https://img.shields.io/github/v/release/geogarden/ha-waveshare-relay?style=for-the-badge)
 
@@ -30,30 +29,14 @@ Kommunikation läuft lokal per Modbus TCP.
 
 ## Installation über HACS
 
-Diese Integration ist im [HACS-Standardverzeichnis](https://github.com/hacs/default/blob/master/integration)
-enthalten und direkt über die HACS-Suche verfügbar.
-
-Voraussetzung: HACS ist in Home Assistant installiert und eingerichtet.
-
-Mit diesem Button öffnest du die Integration direkt in HACS:
-
-[![Integration in HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=geogarden&repository=ha-waveshare-relay&category=integration)
-
-Oder öffne HACS über die Seitenleiste in Home Assistant:
-
-1. Nach **Waveshare Modbus PoE Ethernet Relay** suchen.
-2. Den passenden Eintrag öffnen.
-3. **Herunterladen / Download** auswählen und den Download bestätigen.
-4. Home Assistant neu starten.
-5. Die Integration wie unter [Einrichtung](#einrichtung) beschrieben hinzufügen.
+1. Öffne in HACS **Benutzerdefinierte Repositorys** und füge `https://github.com/geogarden/ha-waveshare-relay` als **Integration** hinzu.
+2. Lade die Integration herunter, starte Home Assistant neu und fahre mit der [Einrichtung](#einrichtung) fort.
 
 ## Einrichtung
 
-Nach dem Neustart in Home Assistant:
-
-```text
-Einstellungen -> Geräte & Dienste -> Integration hinzufügen -> Waveshare
-```
+Gib im Einrichtungsdialog die Verbindungsdaten des Boards ein. Falls der Dialog
+nicht automatisch erscheint, öffne **Einstellungen → Geräte & Dienste →
+Integration hinzufügen** und suche nach **Waveshare Modbus PoE Ethernet Relay**.
 
 Benötigte Daten:
 
@@ -78,6 +61,11 @@ Entities automatisch angelegt.
 | `sensor` | 12 + 5 pro Relais | Statistik, Laufzeiten, Zähler und Teststatus |
 | `button` | 4 | Funktionstest, Alle aus, Statistik zurücksetzen |
 
+Der Funktionstest-Sensor liefert jetzt die Rohzustände `idle` und `running`,
+die in der Oberfläche übersetzt werden. Automationen mit den bisherigen deutschen
+Zustandstexten müssen angepasst werden; das Attribut `aktueller_kanal` enthält
+den aktuellen Kanal.
+
 ## Modus pro Kanal (Switch / Pulse)
 
 Jeder Kanal ist über die Integrationsoptionen (**Geräte & Dienste → Waveshare
@@ -92,6 +80,14 @@ Anzeigename, Modus und Impulsdauer.
   wenn Home Assistant in der Zwischenzeit nicht erreichbar ist. Gedacht für
   bistabile Relais bzw. Stromstoßschalter. Der Ausschalter beendet einen
   laufenden Impuls sicher.
+
+Beim Laden der Integration wird ein Modbus-Telegramm mit einer bekannten
+Impulsdauer erzeugt und geprüft, **ohne etwas an das Board zu senden**.
+Schlägt die Prüfung fehl, meldet Home Assistant beim Einschalten eines
+Impulskanals **„Impuls nicht gesendet“**. Es wird kein Ersatzbefehl gesendet.
+Kanäle im Modus **Switch**, das Ausschalten einzelner Relais und **Alle Relais
+aus** bleiben nutzbar. Nach einem Bibliotheksupdate wird beim nächsten Laden
+erneut geprüft.
 
 Der Moduswechsel ändert weder Name noch Entity-ID noch Unique-ID –
 Dashboards und Automationen bleiben beim Umschalten unverändert. Zusätzliche
@@ -135,15 +131,21 @@ Sicherheitsstopp jederzeit verfügbar.
 
 ## Verbindungsüberwachung
 
-Fällt das Board aus (Strom- oder Netzwerkverlust), gehen alle Entities des
-Geräts auf **Nicht verfügbar** und der Binary-Sensor **„Verbindung"**
-(`binary_sensor.*_verbindung`) auf **Aus**. Sobald das Board wieder erreichbar
-ist, verbindet sich die Integration automatisch neu – ohne Neustart. Der
-letzte Fehler steht in den Diagnose-Sensoren „Letzte Fehlermeldung" und
-„Letzter Fehler (Zeit)".
+Nach erfolgreicher Einrichtung meldet der Sensor **Verbindung** `off`, wenn
+eine Abfrage des Boards fehlschlägt. Die Relais und die übrigen Entitäten
+werden **nicht verfügbar**. Sobald eine Abfrage wieder gelingt, meldet der
+Sensor `on` und die Integration liest die Relaiszustände neu ein. Ein Neustart
+ist nicht nötig. Unter **Letzte Fehlermeldung** und **Letzter Fehler (Zeit)**
+findest du nach der Wiederverbindung die Details; technische Fehlertexte können
+auch bei deutscher Oberfläche auf Englisch erscheinen.
 
-Eine aktive Benachrichtigung richtest du dir selbst per Automation ein.
-Beispiel (Benachrichtigung, wenn das Board länger als eine Minute weg ist):
+Den Verbindungssensor und seine Entitäts-ID findest du unter
+**Einstellungen → Geräte & Dienste → Waveshare Modbus PoE Ethernet Relay**.
+Wähle dein Gerät und öffne unter **Diagnose** den Sensor **Verbindung**.
+Kopiere seine Entitäts-ID aus den Sensoreinstellungen.
+
+Die folgende Automation benachrichtigt dich, wenn das Board eine Minute lang
+nicht erreichbar ist. Ersetze die Beispiel-ID durch die kopierte Entitäts-ID:
 
 ```yaml
 automation:
@@ -151,20 +153,18 @@ automation:
     mode: single
     trigger:
       - platform: state
-        entity_id: binary_sensor.waveshare_relay_verbindung
+        entity_id: binary_sensor.dein_verbindungssensor
         to: "off"
         for: "00:01:00"
     action:
-      - service: notify.persistent_notification
+      - service: persistent_notification.create
         data:
           title: "Waveshare Relay offline"
           message: "Das Board ist seit über einer Minute nicht erreichbar."
 ```
 
-Für eine Handy-Benachrichtigung `notify.persistent_notification` durch
-`notify.mobile_app_<gerät>` ersetzen. Die tatsächliche Entity-ID kann je nach
-Gerätename abweichen – unter **Entwicklerwerkzeuge → Zustände** nach
-`verbindung` suchen.
+Für eine Benachrichtigung auf dem Handy ersetze `persistent_notification.create`
+durch die Aktion `notify.mobile_app_<gerät>` deines Handys.
 
 Hinweis: Impulskanäle (Modus „Pulse") werden bei einer Wiederherstellung
 niemals automatisch erneut ausgelöst; normale Kanäle zeigen nach der

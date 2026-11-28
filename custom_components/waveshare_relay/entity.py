@@ -18,7 +18,7 @@ def device_info(
         name=f"Waveshare Relay ({entry.data.get('host', '?')})",
         manufacturer="Waveshare / ZLAN",
         model=model_name_for_relay_count(coordinator.relay_count),
-        configuration_url="https://github.com/geogarden/ha-waveshare-relay",
+        configuration_url="https://github.com/Gr33n93/ha-waveshare-relay",
     )
 
 
@@ -41,19 +41,11 @@ class WaveshareChannelEntity(
         channel: int,
         *,
         unique_id: str,
-        name_suffix: str = "",
+        translation_key: str | None = None,
     ) -> None:
         super().__init__(coordinator)
         self._channel = channel
-        self._name_suffix = name_suffix
-        self._attr_translation_key = {
-            "Mode": "channel_mode",
-            "Einschaltdauer": "duration_ein",
-            "Ausschaltdauer": "duration_aus",
-            "EIN-Zähler": "counter_ein",
-            "AUS-Zähler": "counter_aus",
-            "Schreibfehler": "counter_fehler",
-        }.get(name_suffix)
+        self._attr_translation_key = translation_key
         self._attr_unique_id = unique_id
         self._attr_device_info = device_info(entry, coordinator)
 
@@ -61,7 +53,11 @@ class WaveshareChannelEntity(
     def name(self) -> str | None:
         """Friendly name: channel name plus optional suffix."""
         base = self.coordinator.relay_names[self._channel]
-        suffix = self._name_suffix
-        if suffix and self.platform is not None:
-            suffix = super().name or suffix
-        return f"{base} {suffix}" if suffix else base
+        if not self.translation_key or not self.platform_data:
+            return base
+        key = (
+            f"component.{DOMAIN}.entity.{self.platform_data.domain}."
+            f"{self.translation_key}.name"
+        )
+        template = self.platform_data.platform_translations.get(key, "{channel}")
+        return template.format(channel=base)

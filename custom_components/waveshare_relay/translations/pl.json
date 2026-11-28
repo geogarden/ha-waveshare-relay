@@ -70,36 +70,6 @@
       }
     },
     "sensor": {
-      "stat_abfragen_gesamt": {
-        "name": "Odczyty ogółem"
-      },
-      "stat_abfragen_ok": {
-        "name": "Udane odczyty"
-      },
-      "stat_abfragen_fehler": {
-        "name": "Nieudane odczyty"
-      },
-      "stat_letzte_abfrage_ms": {
-        "name": "Czas odpowiedzi"
-      },
-      "stat_schreibvorgaenge_gesamt": {
-        "name": "Zapisy ogółem"
-      },
-      "stat_schreiben_ok": {
-        "name": "Udane zapisy"
-      },
-      "stat_schreiben_fehler": {
-        "name": "Nieudane zapisy"
-      },
-      "stat_letzte_fehlermeldung": {
-        "name": "Ostatni komunikat błędu"
-      },
-      "stat_letzter_fehler_zeit": {
-        "name": "Czas ostatniego błędu"
-      },
-      "stat_letzter_erfolg_zeit": {
-        "name": "Czas ostatniej udanej operacji"
-      },
       "test_status": {
         "name": "Test działania",
         "state": {
@@ -110,25 +80,55 @@
       "first_seen": {
         "name": "Pierwsze połączenie"
       },
-      "duration_ein": {
-        "name": "Czas włączenia"
+      "abfragen_gesamt": {
+        "name": "Odczyty ogółem"
       },
-      "duration_aus": {
-        "name": "Czas wyłączenia"
+      "abfragen_ok": {
+        "name": "Udane odczyty"
       },
-      "counter_ein": {
-        "name": "Licznik włączeń"
+      "abfragen_fehler": {
+        "name": "Nieudane odczyty"
       },
-      "counter_aus": {
-        "name": "Licznik wyłączeń"
+      "letzte_abfrage_ms": {
+        "name": "Czas odpowiedzi"
       },
-      "counter_fehler": {
-        "name": "Błędy zapisu"
+      "schreibvorgaenge_gesamt": {
+        "name": "Zapisy ogółem"
+      },
+      "schreiben_ok": {
+        "name": "Udane zapisy"
+      },
+      "schreiben_fehler": {
+        "name": "Nieudane zapisy"
+      },
+      "letzte_fehlermeldung": {
+        "name": "Ostatni komunikat błędu"
+      },
+      "letzter_fehler_zeit": {
+        "name": "Czas ostatniego błędu"
+      },
+      "letzter_erfolg_zeit": {
+        "name": "Czas ostatniej udanej operacji"
+      },
+      "channel_ein_duration": {
+        "name": "{channel} Czas włączenia"
+      },
+      "channel_aus_duration": {
+        "name": "{channel} Czas wyłączenia"
+      },
+      "channel_ein_count": {
+        "name": "{channel} Licznik włączeń"
+      },
+      "channel_aus_count": {
+        "name": "{channel} Licznik wyłączeń"
+      },
+      "channel_fehler_count": {
+        "name": "{channel} Błędy zapisu"
       }
     },
     "select": {
       "channel_mode": {
-        "name": "Tryb",
+        "name": "{channel} Tryb",
         "state": {
           "switch": "Przełącznik",
           "pulse": "Impuls"
@@ -188,6 +188,38 @@
           "description": "Moduł, którego przekaźniki mają zostać wyłączone. Pozostaw puste, aby wybrać wszystkie moduły."
         }
       }
+    }
+  },
+  "exceptions": {
+    "pulse_encoding_unsupported": {
+      "message": "Impuls nie został wysłany. Zainstalowana biblioteka Modbus nie przeszła kontroli kodowania czasu impulsu. Nadal możesz wyłączyć pojedyncze przekaźniki lub użyć opcji „Wyłącz wszystkie przekaźniki”."
+    },
+    "connection_failed": {
+      "message": "Nie udało się połączyć z modułem pod adresem {host}:{port}. Sprawdź połączenie i dziennik."
+    },
+    "device_not_found": {
+      "message": "Nie znaleziono urządzenia {device_id}."
+    },
+    "device_not_active": {
+      "message": "Wybrane urządzenie nie należy do aktywnej integracji Waveshare."
+    },
+    "test_running": {
+      "message": "Trwa test działania. Sterowanie ręczne jest zablokowane. Nadal można wyłączyć wszystkie przekaźniki."
+    },
+    "all_off_incomplete": {
+      "message": "Nie udało się wyłączyć wszystkich przekaźników. Sprawdź kanały {channels} i dziennik."
+    },
+    "setup_poll_failed": {
+      "message": "Nie udało się odczytać modułu pod adresem {host}:{port}. Sprawdź połączenie i dziennik."
+    },
+    "poll_failed": {
+      "message": "Nie udało się odczytać stanów przekaźników. Sprawdź połączenie i dziennik. Błąd: {error}"
+    },
+    "fc01_error": {
+      "message": "Błąd FC01: {error}"
+    },
+    "write_failed": {
+      "message": "Nie udało się sterować przekaźnikiem na kanale {channel}. Sprawdź połączenie i dziennik."
     }
   }
 }
